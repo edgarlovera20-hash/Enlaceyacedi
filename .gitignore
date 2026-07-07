@@ -1,0 +1,44 @@
+# Dependencias
+node_modules/
+.pnpm-store/
+
+# Builds
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Entorno y secretos — NUNCA commitear
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Credenciales y sesiones de WhatsApp/Baileys — NUNCA commitear
+auth_info*/
+baileys_store*
+sessions/
+*.session.json
+
+# Prisma
+apps/api/prisma/*.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Temporales
+tmp/
+.turbo/
