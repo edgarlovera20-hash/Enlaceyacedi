@@ -6,11 +6,26 @@ Plan de implementación oficial, tomado de [CLAUDE.md § 42](../../CLAUDE.md#42-
 
 No se escribe código en esta fase. Entregables: análisis del problema, alcance del MVP, actores, casos de uso, flujos, arquitectura, módulos, modelo conceptual, estados, riesgos, estrategia de Baileys, estrategia de persistencia de sesiones, estrategia de recuperación, estrategia de seguridad.
 
-Estado: documento de análisis entregado en el chat de la sesión inicial. Pendiente de aprobación explícita para iniciar Fase 1.
+Estado: análisis entregado y aprobado.
 
-## Fase 1 — Fundación
+## Fase 1 — Fundación 🚧 (en curso)
 
 Monorepo, frontend base, backend base, PostgreSQL + Prisma, Redis + BullMQ, autenticación, RBAC, Docker, configuración, logging, manejo de errores, health checks. Sin IA compleja todavía.
+
+Completado:
+
+- [x] Monorepo con pnpm workspaces (`apps/*`, `packages/*`), TypeScript, ESLint (flat config) y Prettier compartidos.
+- [x] `packages/types`, `packages/config` (carga de env validada con Zod), `packages/validation`.
+- [x] `apps/api`: esqueleto NestJS (config module, logger estructurado JSON, Prisma conectado sin modelos de dominio, health checks de liveness/readiness).
+- [x] `apps/web`: esqueleto Next.js + Tailwind (layout, landing y login placeholder sin lógica real).
+- [x] `infrastructure/docker/docker-compose.yml`: Postgres, Redis, MinIO (S3 dev).
+- [x] CI (`.github/workflows/ci.yml`): install, lint, format check, typecheck, build, test.
+
+Pendiente dentro de esta fase:
+
+- [ ] Modelo de datos de `users/roles/permissions/user_roles` — requiere presentar el ERD y obtener aprobación explícita antes de crear la primera migración (§ 36).
+- [ ] Autenticación real (login, JWT, guards) y RBAC sobre ese modelo.
+- [ ] BullMQ: primera cola de referencia (se introduce junto con el primer caso de uso real que la necesite, para no crear infraestructura sin consumidor).
 
 ## Fase 2 — WhatsApp con Baileys
 
