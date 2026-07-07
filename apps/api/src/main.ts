@@ -1,8 +1,13 @@
 import "reflect-metadata";
-import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
 import { config as loadDotenv } from "dotenv";
 
-loadDotenv({ path: resolve(process.cwd(), "../../.env") });
+// Resuelto contra la ubicación de este archivo (no contra process.cwd()),
+// para que cargar el .env de la raíz del monorepo funcione sin importar
+// cómo se invoque el proceso (pnpm --filter, node dist/main.js, Docker, etc.).
+const currentDir = dirname(fileURLToPath(import.meta.url));
+loadDotenv({ path: resolve(currentDir, "../../../.env") });
 
 import { NestFactory } from "@nestjs/core";
 import type { AppConfig } from "@enlaceyacedi/config";
@@ -11,9 +16,8 @@ import { APP_CONFIG } from "./config/config.module.js";
 import { StructuredLogger } from "./common/logging/structured-logger.service.js";
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, {
-    logger: new StructuredLogger(),
-  });
+  const logger = new StructuredLogger();
+  const app = await NestFactory.create(AppModule, { logger });
 
   const config = app.get<AppConfig>(APP_CONFIG);
 
@@ -22,4 +26,12 @@ async function bootstrap(): Promise<void> {
   await app.listen(config.http.port);
 }
 
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  const logger = new StructuredLogger();
+  logger.error(
+    error instanceof Error ? error.message : "Unknown bootstrap error",
+    error instanceof Error ? error.stack : undefined,
+    "Bootstrap",
+  );
+  process.exit(1);
+});
