@@ -8,15 +8,15 @@ ENLACE YACEDI — PLATAFORMA INTELIGENTE DE EXPEDIENTES
 
 ## 0. IDENTIDAD DEL PROYECTO
 
-Nombre de la empresa
+### Nombre de la empresa
 
 ENLACE YACEDI S.A.S. DE C.V.
 
-Nombre provisional del producto
+### Nombre provisional del producto
 
 Yacedi Verify
 
-Nombres alternativos
+### Nombres alternativos
 
 - Yacedi Connect
 - Yacedi ID
@@ -24,7 +24,7 @@ Nombres alternativos
 
 Este es un proyecto completamente nuevo e independiente.
 
-REGLAS ABSOLUTAS
+### REGLAS ABSOLUTAS
 
 - NO pertenece a Heavenly Dreams.
 - NO pertenece a HDreamsApp.
@@ -421,9 +421,9 @@ Razones:
 
 Preparar límites de dominio claros para separar servicios en el futuro.
 
-STACK PROPUESTO
+### STACK PROPUESTO
 
-FRONTEND
+#### FRONTEND
 
 - Next.js.
 - React.
@@ -434,7 +434,7 @@ FRONTEND
 - React Hook Form.
 - Zod.
 
-BACKEND
+#### BACKEND
 
 - NestJS.
 - TypeScript.
@@ -444,7 +444,7 @@ BACKEND
 - DTO estrictos.
 - validación centralizada.
 
-BASE DE DATOS
+#### BASE DE DATOS
 
 - PostgreSQL.
 - Prisma ORM.
@@ -452,16 +452,16 @@ BASE DE DATOS
 - migraciones versionadas.
 - índices explícitos.
 
-COLAS
+#### COLAS
 
 - Redis.
 - BullMQ.
 
-ALMACENAMIENTO
+#### ALMACENAMIENTO
 
 - almacenamiento compatible con S3.
 
-WHATSAPP
+#### WHATSAPP
 
 - Baileys.
 - integración desacoplada mediante adaptadores.
@@ -476,7 +476,7 @@ WHATSAPP
 - normalización de eventos.
 - procesamiento asíncrono mediante BullMQ.
 
-IA
+#### IA
 
 - capa de proveedores desacoplada;
 - modelos intercambiables;
@@ -484,11 +484,11 @@ IA
 - validación de esquemas;
 - registro de ejecuciones.
 
-OCR
+#### OCR
 
 - capa abstracta de proveedores.
 
-MAPAS
+#### MAPAS
 
 - Google Maps Platform.
 
@@ -669,7 +669,7 @@ BUSINESS LOGIC
 
 ## 12. INTEGRACIÓN DE WHATSAPP MEDIANTE BAILEYS
 
-OBJETIVO
+### OBJETIVO
 
 Integrar WhatsApp mediante Baileys como canal principal de comunicación.
 
@@ -683,7 +683,7 @@ La lógica empresarial no debe depender directamente de:
 
 Crear modelos internos propios.
 
-PRINCIPIO DE DESACOPLAMIENTO
+### PRINCIPIO DE DESACOPLAMIENTO
 
 Definir una interfaz conceptual:
 
@@ -1118,7 +1118,7 @@ Cuando HUMAN_ACTIVE:
 
 ## 23. MÓDULOS DEL PANEL
 
-DASHBOARD
+### DASHBOARD
 
 Mostrar:
 
@@ -1136,7 +1136,7 @@ Mostrar:
 - actividad reciente;
 - mapa general.
 
-CONVERSACIONES
+### CONVERSACIONES
 
 Permitir:
 
@@ -1151,7 +1151,7 @@ Permitir:
 - consultar documentos;
 - consultar estado.
 
-WHATSAPP
+### WHATSAPP
 
 Permitir:
 
@@ -1166,7 +1166,7 @@ Permitir:
 - consultar última actividad;
 - consultar errores.
 
-EXPEDIENTES
+### EXPEDIENTES
 
 Mostrar:
 
@@ -1184,7 +1184,7 @@ Mostrar:
 - historial;
 - auditoría.
 
-VALIDACIONES
+### VALIDACIONES
 
 Bandejas para:
 
@@ -1197,7 +1197,7 @@ Bandejas para:
 - ubicaciones dudosas;
 - posibles duplicados.
 
-MAPA
+### MAPA
 
 Mostrar:
 
@@ -1209,7 +1209,7 @@ Mostrar:
 - precisión;
 - ficha rápida.
 
-ADMINISTRACIÓN
+### ADMINISTRACIÓN
 
 Configurar:
 
@@ -1223,10 +1223,1178 @@ Configurar:
 - workflows;
 - mensajes;
 - integraciones;
+- sesiones de WhatsApp;
+- conservación de datos.
 
-<!--
-NOTA: El documento original continúa a partir de este punto
-(sección 23, ADMINISTRACIÓN) pero el contenido restante no fue
-recibido. Pendiente de completar por el propietario del proyecto.
-No asumir requisitos que no estén documentados.
--->
+---
+
+## 24. MÁQUINA DE ESTADOS CONVERSACIONAL
+
+El agente debe depender de estados persistentes.
+
+Estados iniciales:
+
+```
+NEW_CONTACT
+CONSENT_PENDING
+PROCESS_SELECTION
+PERSONAL_DATA_PENDING
+IDENTITY_DOCUMENT_PENDING
+IDENTITY_VALIDATION_PENDING
+ADDRESS_DOCUMENT_PENDING
+ADDRESS_VALIDATION_PENDING
+CONTACT_VALIDATION_PENDING
+REFERENCES_PENDING
+LOCATION_PENDING
+FINAL_VALIDATION
+HUMAN_REVIEW
+COMPLETED
+CANCELLED
+```
+
+Reglas:
+
+- guardar el estado;
+- registrar transiciones;
+- validar transiciones permitidas;
+- impedir saltos inválidos;
+- continuar después de interrupciones;
+- no pedir datos ya validados.
+
+Nunca depender únicamente del historial de mensajes enviado al modelo.
+
+---
+
+## 25. SISTEMA MULTIAGENTE
+
+No usar una única IA para todo.
+
+### AGENTE ORQUESTADOR
+
+Responsabilidades:
+
+- interpretar intención;
+- consultar expediente;
+- consultar estado;
+- decidir siguiente acción;
+- delegar;
+- generar respuesta.
+
+### AGENTE DOCUMENTAL
+
+Responsabilidades:
+
+- clasificar;
+- detectar anverso;
+- detectar reverso;
+- evaluar calidad;
+- solicitar reintento.
+
+### AGENTE DE EXTRACCIÓN
+
+Responsabilidades:
+
+- estructurar OCR;
+- normalizar nombres;
+- extraer fechas;
+- extraer direcciones;
+- extraer identificadores.
+
+### AGENTE DE VALIDACIÓN
+
+Responsabilidades:
+
+- comparar;
+- detectar inconsistencias;
+- generar alertas;
+- producir confianza.
+
+### AGENTE DE UBICACIÓN
+
+Responsabilidades:
+
+- normalizar dirección;
+- solicitar geocodificación;
+- comparar ubicaciones;
+- calcular distancia.
+
+### AGENTE SUPERVISOR
+
+Responsabilidades:
+
+- revisar integridad;
+- detectar faltantes;
+- determinar si el caso puede continuar.
+
+Cada agente debe tener:
+
+- responsabilidad limitada;
+- entradas estructuradas;
+- salidas estructuradas;
+- esquema validado;
+- logs;
+- manejo de errores;
+- timeout;
+- reintentos controlados.
+
+---
+
+## 26. PRINCIPIO DE TRAZABILIDAD DE DATOS
+
+La IA nunca debe inventar datos ausentes.
+
+Cada dato extraído debe registrar:
+
+- valor;
+- tipo;
+- fuente;
+- documentId;
+- página;
+- confianza;
+- proveedor;
+- fecha;
+- versión del extractor.
+
+Ejemplo:
+
+```json
+{
+  "field": "fullName",
+  "value": "EDGAR LOVERA",
+  "source": "DOCUMENT_OCR",
+  "documentId": "...",
+  "page": 1,
+  "confidence": 0.97
+}
+```
+
+Los datos inferidos deben diferenciarse de los datos verificados.
+
+Estados sugeridos:
+
+```
+DECLARED
+EXTRACTED
+NORMALIZED
+MATCHED
+VERIFIED
+REJECTED
+```
+
+---
+
+## 27. DOCUMENTOS ACEPTADOS
+
+### IDENTIFICACIONES
+
+- INE;
+- pasaporte;
+- cédula profesional;
+- licencia de conducir;
+- documento migratorio;
+- otros configurables.
+
+### COMPROBANTES
+
+- CFE;
+- agua;
+- internet;
+- telefonía;
+- gas;
+- estado de cuenta bancario;
+- predial;
+- otros configurables.
+
+Pipeline:
+
+RECEPCIÓN POR WHATSAPP
+↓
+DESCARGA MEDIANTE ADAPTADOR
+↓
+VALIDACIÓN MIME
+↓
+ANÁLISIS DE SEGURIDAD
+↓
+HASH SHA-256
+↓
+ALMACENAMIENTO PRIVADO
+↓
+CLASIFICACIÓN
+↓
+CALIDAD
+↓
+OCR
+↓
+EXTRACCIÓN
+↓
+VALIDACIÓN
+↓
+COMPARACIÓN
+↓
+DECISIÓN
+
+---
+
+## 28. CALIDAD DE IMAGEN
+
+Antes del OCR evaluar:
+
+- desenfoque;
+- resolución;
+- reflejos;
+- oscuridad;
+- sobreexposición;
+- documento cortado;
+- bordes faltantes;
+- texto ilegible;
+- orientación;
+- distancia.
+
+Estados:
+
+```
+ACCEPTED
+RETRY_REQUIRED
+HUMAN_REVIEW
+```
+
+No continuar automáticamente con información de baja calidad cuando afecte una decisión importante.
+
+Si el resultado es RETRY_REQUIRED:
+
+1. registrar motivo;
+2. actualizar expediente;
+3. generar instrucción clara;
+4. enviar solicitud mediante cola de salida;
+5. esperar nuevo archivo.
+
+---
+
+## 29. CAPA DE OCR
+
+Crear una abstracción.
+
+Interfaz conceptual:
+
+OCRProvider
+
+Métodos:
+
+```
+analyzeDocument()
+extractText()
+extractFields()
+getConfidence()
+```
+
+Proveedores posibles:
+
+- Google Document AI;
+- Google Cloud Vision;
+- PaddleOCR;
+- otros futuros.
+
+No acoplar el dominio a la respuesta de un proveedor.
+
+Crear un modelo interno propio.
+
+---
+
+## 30. ESQUEMAS DE IDENTIFICACIÓN
+
+### INE
+
+Extraer cuando exista:
+
+- nombre;
+- apellidos;
+- domicilio;
+- CURP;
+- fecha de nacimiento;
+- sexo;
+- vigencia;
+- clave de elector;
+- OCR;
+- CIC;
+- número de emisión.
+
+### PASAPORTE
+
+Extraer:
+
+- nombre;
+- apellidos;
+- nacionalidad;
+- fecha de nacimiento;
+- sexo;
+- número;
+- expedición;
+- vencimiento;
+- MRZ.
+
+### CÉDULA PROFESIONAL
+
+Extraer:
+
+- nombre;
+- número;
+- profesión;
+- institución;
+- fecha.
+
+### LICENCIA
+
+Extraer:
+
+- nombre;
+- número;
+- entidad;
+- tipo;
+- expedición;
+- vencimiento;
+- domicilio cuando exista.
+
+No asumir formatos universales.
+
+---
+
+## 31. COMPROBANTES DE DOMICILIO
+
+Extraer:
+
+- titular;
+- dirección completa;
+- calle;
+- número exterior;
+- número interior;
+- colonia;
+- código postal;
+- municipio o alcaldía;
+- estado;
+- país;
+- fecha de emisión;
+- periodo;
+- emisor;
+- número de servicio enmascarado.
+
+Comparar:
+
+- dirección declarada;
+- identificación;
+- comprobante;
+- dirección normalizada;
+- ubicación compartida.
+
+---
+
+## 32. GOOGLE MAPS Y UBICACIÓN
+
+Crear módulo independiente.
+
+Integraciones previstas:
+
+- Geocoding API;
+- Address Validation API;
+- Places API cuando corresponda.
+
+Pipeline:
+
+UBICACIÓN RECIBIDA POR WHATSAPP
+O
+DIRECCIÓN EXTRAÍDA
+↓
+NORMALIZACIÓN
+↓
+VALIDACIÓN
+↓
+GEOCODIFICACIÓN
+↓
+COORDENADAS
+↓
+PRECISIÓN
+↓
+COMPARACIÓN
+
+Guardar:
+
+- dirección original;
+- dirección normalizada;
+- latitud;
+- longitud;
+- Place ID;
+- precisión;
+- proveedor;
+- fecha.
+
+Ubicación compartida:
+
+- latitud;
+- longitud;
+- fecha;
+- fuente;
+- externalMessageId.
+
+Calcular distancia entre ubicación compartida y domicilio.
+
+Umbrales iniciales configurables:
+
+```
+0–100 m:      ALTA COINCIDENCIA
+101–500 m:    REVISIÓN
+Más de 500 m: ALERTA
+```
+
+No hardcodear estos valores.
+
+---
+
+## 33. EMAIL, TELÉFONOS Y REFERENCIAS
+
+Recopilar:
+
+- teléfono de WhatsApp;
+- celular;
+- teléfono alternativo;
+- email;
+- referencias.
+
+### EMAIL
+
+- sintaxis;
+- dominio;
+- OTP cuando se requiera.
+
+### TELÉFONO
+
+- código de país;
+- formato;
+- duplicidad;
+- OTP cuando corresponda.
+
+### REFERENCIAS
+
+- nombre;
+- teléfono;
+- relación;
+- estado.
+
+No investigar, rastrear ni enriquecer datos de terceros sin autorización y finalidad legítima.
+
+---
+
+## 34. MOTOR DE COMPARACIÓN
+
+No usar igualdad exacta como único criterio.
+
+Contemplar:
+
+- mayúsculas;
+- minúsculas;
+- acentos;
+- caracteres;
+- nombres compuestos;
+- nombres omitidos;
+- orden;
+- abreviaturas;
+- errores OCR.
+
+Cada comparación debe registrar:
+
+- field;
+- valueA;
+- sourceA;
+- valueB;
+- sourceB;
+- similarity;
+- threshold;
+- result.
+
+---
+
+## 35. MOTOR DE SCORE
+
+No hardcodear pesos.
+
+Categorías:
+
+```
+IDENTITY_SCORE
+DOCUMENT_QUALITY_SCORE
+ADDRESS_SCORE
+CONTACT_SCORE
+GEOLOCATION_SCORE
+CONSISTENCY_SCORE
+```
+
+Estados iniciales configurables:
+
+```
+90–100:  APPROVED
+70–89:   REVIEW
+0–69:    NOT_APPROVED
+```
+
+Los pesos deben depender del tipo de trámite.
+
+La IA no puede modificar pesos directamente.
+
+---
+
+## 36. MODELO DE DATOS
+
+Diseñar antes de migrar.
+
+Entidades mínimas:
+
+```
+users
+roles
+permissions
+user_roles
+
+contacts
+contact_phones
+contact_emails
+references
+
+whatsapp_sessions
+whatsapp_auth_states
+whatsapp_connection_events
+
+conversations
+messages
+message_attachments
+message_delivery_events
+
+cases
+case_types
+case_status_history
+
+documents
+document_types
+document_files
+document_extractions
+
+addresses
+geolocations
+
+validations
+validation_results
+data_comparisons
+
+workflows
+workflow_steps
+workflow_executions
+
+rules
+rule_executions
+
+ai_agents
+ai_executions
+
+human_reviews
+review_decisions
+
+audit_logs
+system_events
+notifications
+integrations
+```
+
+Antes de crear migraciones:
+
+1. generar ERD;
+2. explicar relaciones;
+3. explicar cardinalidades;
+4. identificar índices;
+5. identificar restricciones;
+6. identificar datos sensibles;
+7. definir estrategia de credenciales de Baileys;
+8. solicitar aprobación.
+
+---
+
+## 37. SEGURIDAD
+
+Aplicar:
+
+- HTTPS;
+- cifrado;
+- almacenamiento privado;
+- URLs firmadas temporales;
+- RBAC;
+- mínimo privilegio;
+- sesiones seguras;
+- secretos externos al código;
+- auditoría;
+- rate limiting;
+- validación MIME;
+- límites;
+- análisis de archivos;
+- protección contra inyección;
+- protección contra IDOR;
+- aislamiento de datos.
+
+Para WhatsApp:
+
+- cifrar credenciales persistidas cuando corresponda;
+- limitar acceso a gestión de sesiones;
+- registrar acciones administrativas;
+- no exponer auth state;
+- no exponer secretos;
+- no registrar contenido sensible completo;
+- validar archivos recibidos;
+- limitar tamaño de multimedia;
+- proteger endpoints de administración.
+
+Nunca:
+
+- imprimir secretos;
+- subir .env;
+- guardar tokens en Git;
+- crear URLs públicas permanentes;
+- registrar documentos completos en logs;
+- registrar datos sensibles innecesarios;
+- imprimir credenciales de Baileys;
+- enviar credenciales al navegador.
+
+---
+
+## 38. PRIVACIDAD
+
+Antes de recopilar documentos:
+
+1. identificar trámite;
+2. presentar aviso;
+3. solicitar consentimiento cuando corresponda;
+4. guardar evidencia;
+5. guardar versión;
+6. guardar fecha.
+
+Crear políticas para:
+
+- conservación;
+- eliminación;
+- anonimización;
+- exportación;
+- acceso.
+
+Aplicar minimización de datos.
+
+El hecho de que un usuario envíe un mensaje por WhatsApp no autoriza automáticamente cualquier tratamiento posterior de datos.
+
+---
+
+## 39. DISEÑO VISUAL
+
+Usar la identidad de Enlace Yacedi.
+
+Concepto:
+
+- SaaS empresarial;
+- tecnológico;
+- moderno;
+- confiable;
+- limpio;
+- premium.
+
+Paleta:
+
+- azul marino;
+- magenta;
+- azul eléctrico;
+- degradados controlados;
+- blanco en áreas documentales.
+
+No saturar.
+
+Priorizar:
+
+- legibilidad;
+- estados claros;
+- alertas;
+- mapas;
+- documentos;
+- navegación rápida.
+
+Responsive para:
+
+- escritorio;
+- tablet;
+- móvil.
+
+El módulo de WhatsApp debe mostrar claramente:
+
+- conectado;
+- conectando;
+- QR pendiente;
+- reconectando;
+- desconectado;
+- error;
+- logout requerido.
+
+---
+
+## 40. PRUEBAS OBLIGATORIAS
+
+### UNIT TESTS
+
+Para:
+
+- reglas;
+- estados;
+- comparaciones;
+- score;
+- normalización;
+- validadores;
+- normalizador de mensajes;
+- generación de claves de idempotencia;
+- clasificación de tipos de mensaje;
+- estrategia de reconexión.
+
+### INTEGRATION TESTS
+
+Para:
+
+- base de datos;
+- colas;
+- almacenamiento;
+- eventos de Baileys;
+- persistencia de sesión;
+- recepción de mensajes;
+- envío de mensajes;
+- multimedia;
+- proveedores.
+
+### E2E
+
+Para flujos críticos:
+
+- crear sesión;
+- generar QR;
+- conectar WhatsApp;
+- recuperar sesión;
+- contacto nuevo;
+- expediente;
+- documento;
+- OCR;
+- ubicación;
+- revisión;
+- finalización;
+- intervención humana.
+
+Casos obligatorios:
+
+- documento borroso;
+- documento duplicado;
+- OCR fallido;
+- mensaje repetido;
+- evento duplicado;
+- sesión desconectada;
+- reconexión exitosa;
+- sesión revocada;
+- QR expirado;
+- ubicación ausente;
+- dirección inválida;
+- nombre inconsistente;
+- proveedor externo caído;
+- reintento de job;
+- conversación retomada;
+- reinicio del servidor con sesión existente.
+
+---
+
+## 41. OBSERVABILIDAD
+
+Implementar:
+
+- logs estructurados;
+- correlationId;
+- métricas;
+- errores;
+- duración de jobs;
+- fallos OCR;
+- fallos de proveedores;
+- mensajes duplicados;
+- reintentos;
+- conexiones activas;
+- desconexiones;
+- intentos de reconexión;
+- errores de envío;
+- mensajes pendientes.
+
+Nunca incluir datos sensibles completos en logs.
+
+Para WhatsApp registrar únicamente lo necesario:
+
+- sessionId;
+- eventType;
+- externalMessageId cuando corresponda;
+- estado;
+- código de error sanitizado;
+- duración;
+- correlationId.
+
+---
+
+## 42. PLAN DE IMPLEMENTACIÓN
+
+### FASE 0 — DESCUBRIMIENTO
+
+NO escribir código.
+
+Entregar:
+
+- análisis del problema;
+- alcance MVP;
+- fuera de alcance;
+- actores;
+- casos de uso;
+- flujo WhatsApp;
+- flujo operador;
+- arquitectura;
+- módulos;
+- modelo conceptual;
+- estados;
+- riesgos;
+- estrategia de Baileys;
+- estrategia de persistencia de sesiones;
+- estrategia de recuperación;
+- estrategia de seguridad.
+
+Esperar aprobación.
+
+---
+
+### FASE 1 — FUNDACIÓN
+
+Implementar:
+
+- monorepo;
+- frontend;
+- backend;
+- PostgreSQL;
+- Prisma;
+- Redis;
+- BullMQ;
+- autenticación;
+- RBAC;
+- Docker;
+- configuración;
+- logging;
+- manejo de errores;
+- health checks.
+
+No implementar todavía IA compleja.
+
+---
+
+### FASE 2 — WHATSAPP CON BAILEYS
+
+Implementar:
+
+- módulo WhatsApp;
+- interfaz WhatsAppProvider;
+- BaileysWhatsAppProvider;
+- WhatsAppSessionManager;
+- persistencia de auth state;
+- creación de sesiones;
+- generación de QR;
+- WebSocket para QR;
+- estados de conexión;
+- reconexión;
+- logout;
+- recepción de mensajes;
+- normalización;
+- deduplicación;
+- persistencia;
+- cola de entrada;
+- cola de salida;
+- envío de texto.
+
+No avanzar hasta probar:
+
+- QR;
+- conexión;
+- reinicio;
+- recuperación;
+- mensaje entrante;
+- mensaje saliente;
+- duplicados;
+- desconexión.
+
+---
+
+### FASE 3 — CONVERSACIONES Y CONTACTOS
+
+Implementar:
+
+- contactos;
+- conversaciones;
+- mensajes;
+- historial;
+- asignación;
+- intervención humana;
+- pausa de IA;
+- panel de conversaciones.
+
+---
+
+### FASE 4 — MULTIMEDIA Y DOCUMENTOS
+
+Implementar:
+
+- recepción de imágenes;
+- recepción de PDF;
+- recepción de documentos;
+- descarga;
+- MIME;
+- hash;
+- almacenamiento privado;
+- attachments;
+- pipeline documental.
+
+---
+
+### FASE 5 — EXPEDIENTES Y WORKFLOWS
+
+Implementar:
+
+- cases;
+- case types;
+- estados;
+- transiciones;
+- workflows;
+- pasos;
+- reglas;
+- auditoría.
+
+---
+
+### FASE 6 — OCR Y EXTRACCIÓN
+
+Implementar:
+
+- abstracción OCR;
+- clasificación;
+- calidad;
+- extracción;
+- trazabilidad;
+- confianza.
+
+---
+
+### FASE 7 — IA MULTIAGENTE
+
+Implementar:
+
+- orquestador;
+- agente documental;
+- agente extractor;
+- agente validador;
+- agente de ubicación;
+- agente supervisor.
+
+Toda salida debe ser estructurada y validada.
+
+---
+
+### FASE 8 — GEOLOCALIZACIÓN
+
+Implementar:
+
+- recepción de ubicación desde WhatsApp;
+- direcciones;
+- normalización;
+- Google Maps;
+- geocodificación;
+- comparación;
+- distancias;
+- mapa.
+
+---
+
+### FASE 9 — VALIDACIÓN Y SCORE
+
+Implementar:
+
+- comparaciones;
+- inconsistencias;
+- score;
+- reglas configurables;
+- revisión humana.
+
+---
+
+### FASE 10 — HARDENING
+
+Implementar:
+
+- pruebas completas;
+- seguridad;
+- observabilidad;
+- métricas;
+- optimización;
+- documentación;
+- recuperación;
+- backups;
+- auditoría.
+
+---
+
+## 43. REGLA ESPECIAL PARA CLAUDE CODE
+
+Claude Code NO debe comenzar escribiendo código inmediatamente.
+
+La primera respuesta dentro del repositorio debe incluir:
+
+1. Qué encontró.
+2. Qué stack existe.
+3. Qué estructura existe.
+4. Qué falta.
+5. Qué conflictos detectó.
+6. Cómo propone integrar Baileys.
+7. Cómo propone persistir sesiones.
+8. Cómo propone normalizar mensajes.
+9. Cómo propone manejar multimedia.
+10. Cómo propone manejar reconexiones.
+11. Qué archivos creará.
+12. Qué archivos modificará.
+13. Qué migraciones serán necesarias.
+14. Qué riesgos existen.
+15. Qué pruebas ejecutará.
+
+Después debe esperar aprobación para cambios estructurales importantes.
+
+---
+
+## 44. REGLA DE DEPENDENCIAS
+
+Antes de instalar Baileys:
+
+1. verificar si ya existe;
+2. verificar package manager;
+3. verificar versión de Node.js;
+4. verificar compatibilidad;
+5. revisar dependencias relacionadas;
+6. explicar qué se instalará;
+7. evitar paquetes duplicados.
+
+No instalar múltiples librerías de WhatsApp para resolver el mismo problema.
+
+No mezclar:
+
+- Baileys;
+- whatsapp-web.js;
+- Venom;
+- otros clientes;
+
+sin una razón arquitectónica explícita y autorización.
+
+---
+
+## 45. REGLA DE FUTURO
+
+Aunque Baileys sea el proveedor inicial, la arquitectura debe permitir sustituirlo.
+
+La lógica empresarial debe depender de:
+
+WhatsAppProvider
+
+No de:
+
+Baileys directamente.
+
+Objetivo:
+
+DOMINIO
+↓
+INTERFAZ
+↓
+ADAPTADOR
+↓
+BAILEYS
+
+Esto permitirá en el futuro integrar:
+
+- otro proveedor de WhatsApp;
+- API oficial;
+- Telegram;
+- Messenger;
+- otros canales;
+
+sin reconstruir expedientes, workflows, OCR, validaciones ni agentes.
+
+---
+
+## 46. DEFINICIÓN DE TERMINADO PARA WHATSAPP
+
+La integración de WhatsApp NO está terminada solo porque aparece un QR.
+
+Debe demostrar:
+
+- conexión exitosa;
+- persistencia;
+- recuperación después de reinicio;
+- recepción de texto;
+- envío de texto;
+- recepción de imagen;
+- recepción de documento;
+- recepción de PDF;
+- recepción de ubicación;
+- deduplicación;
+- almacenamiento seguro;
+- procesamiento mediante colas;
+- intervención humana;
+- reconexión controlada;
+- manejo de logout;
+- logs sanitizados;
+- pruebas.
+
+Solo entonces puede considerarse una integración funcional.
+
+---
+
+## 47. INSTRUCCIÓN FINAL
+
+Construye este sistema como infraestructura empresarial real.
+
+No construyas:
+
+- un demo frágil;
+- un chatbot monolítico;
+- una integración de WhatsApp pegada directamente a la IA;
+- un listener que procese todo;
+- una sesión guardada únicamente en memoria;
+- un sistema dependiente de un único modelo;
+- un sistema sin auditoría.
+
+Construye:
+
+- un canal de WhatsApp desacoplado;
+- un gestor de sesiones robusto;
+- una arquitectura orientada a eventos;
+- procesamiento asíncrono;
+- expedientes persistentes;
+- agentes especializados;
+- validaciones verificables;
+- trazabilidad completa;
+- intervención humana;
+- seguridad;
+- capacidad de evolución.
+
+La prioridad es:
+
+CORRECCIÓN
+↓
+SEGURIDAD
+↓
+TRAZABILIDAD
+↓
+ESTABILIDAD
+↓
+MANTENIBILIDAD
+↓
+ESCALABILIDAD
+↓
+VELOCIDAD DE DESARROLLO

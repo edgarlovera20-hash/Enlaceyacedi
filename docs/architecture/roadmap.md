@@ -1,91 +1,59 @@
 # Roadmap de desarrollo por fases
 
-Basado en el plan maestro ([CLAUDE.md](../../CLAUDE.md)). Cada fase produce cambios pequeños, coherentes, revisables y comprobables. Ninguna fase se declara terminada hasta que compila, pasa typecheck, lint y pruebas relevantes.
+Plan de implementación oficial, tomado de [CLAUDE.md § 42](../../CLAUDE.md#42-plan-de-implementación). Cada fase se implementa, se prueba y se documenta antes de avanzar a la siguiente (protocolo § 5). No se mezclan varias fases completas en un único cambio (§ 7).
 
-## Fase 0 — Fundación del repositorio ✅ (en curso)
+## Fase 0 — Descubrimiento ✅
 
-- [x] CLAUDE.md (plan maestro).
-- [x] README.md.
-- [x] .gitignore (protege secretos y credenciales de Baileys).
-- [ ] Monorepo (pnpm workspaces): `apps/`, `packages/`, `infrastructure/`, `docs/`, `tests/`.
-- [ ] Tooling compartido: TypeScript, ESLint, Prettier.
-- [ ] Docker Compose de desarrollo: PostgreSQL + Redis + MinIO (S3).
-- [ ] CI básico (typecheck + lint + test).
+No se escribe código en esta fase. Entregables: análisis del problema, alcance del MVP, actores, casos de uso, flujos, arquitectura, módulos, modelo conceptual, estados, riesgos, estrategia de Baileys, estrategia de persistencia de sesiones, estrategia de recuperación, estrategia de seguridad.
 
-## Fase 1 — Backend base (NestJS + Prisma)
+Estado: documento de análisis entregado en el chat de la sesión inicial. Pendiente de aprobación explícita para iniciar Fase 1.
 
-- Esqueleto NestJS con módulos por dominio.
-- Prisma + PostgreSQL, primera migración.
-- Configuración validada por esquema (Zod), `.env.example`.
-- Health checks, logging estructurado, OpenAPI.
+## Fase 1 — Fundación
 
-## Fase 2 — Auth, usuarios, roles y permisos
+Monorepo, frontend base, backend base, PostgreSQL + Prisma, Redis + BullMQ, autenticación, RBAC, Docker, configuración, logging, manejo de errores, health checks. Sin IA compleja todavía.
 
-- AUTH, USERS, ROLES, PERMISSIONS.
-- RBAC con permisos granulares (ej. `whatsapp.sessions.*`).
-- Auditoría de acciones de usuarios (dominio AUDIT desde el inicio).
+## Fase 2 — WhatsApp con Baileys
 
-## Fase 3 — Frontend base (Next.js)
+`WhatsAppProvider` (interfaz) + `BaileysWhatsAppProvider` (adaptador), `WhatsAppSessionManager`, persistencia de auth state, QR por WebSocket, estados de conexión, reconexión, logout, recepción/normalización/deduplicación de mensajes, colas de entrada y salida, envío de texto.
 
-- Panel de administración: login, layout, navegación.
-- TanStack Query, React Hook Form, Zod, Tailwind.
+No se avanza sin probar: QR, conexión, reinicio, recuperación, mensaje entrante, mensaje saliente, duplicados, desconexión.
 
-## Fase 4 — WhatsApp: sesiones y vinculación QR
+## Fase 3 — Conversaciones y contactos
 
-- Interfaz `WhatsAppProvider` + `BaileysWhatsAppProvider`.
-- WhatsApp Session Manager (estados: CREATED → … → CONNECTED / LOGGED_OUT).
-- `WhatsAppAuthStateStore` (persistencia segura de credenciales en BD).
-- QR por WebSocket al panel; expiración y regeneración.
-- Reconexión controlada con backoff y límite de intentos.
+Contactos, conversaciones, mensajes, historial, asignación de operadores, intervención humana, pausa de IA, panel de conversaciones.
 
-## Fase 5 — Mensajería entrante/saliente
+## Fase 4 — Multimedia y documentos
 
-- Pipeline inbound: adapter → normalizer → deduplicación → persistencia → evento → cola BullMQ.
-- Dominios: CONTACTS, CONVERSATIONS, MESSAGES.
-- Cola outbound con estados (PENDING → … → SENT/FAILED).
-- Deduplicación con clave de idempotencia y restricción única.
+Recepción de imágenes/PDF/documentos, descarga controlada, validación MIME, hash SHA-256, almacenamiento privado, attachments, pipeline documental.
 
-## Fase 6 — Multimedia y almacenamiento
+## Fase 5 — Expedientes y workflows
 
-- Descarga controlada: límite de tamaño, validación MIME, hash SHA-256.
-- Almacenamiento privado S3, MESSAGE ATTACHMENTS.
-- Colas: `media-download`, `document-processing`.
+`cases`, `case_types`, estados y transiciones, motor de workflows, reglas, auditoría.
 
-## Fase 7 — Expedientes (CASES) y workflows
+## Fase 6 — OCR y extracción
 
-- Ciclo de vida del expediente: NUEVO → COMPLETO / INCOMPLETO / EN REVISIÓN / RECHAZADO.
-- Motor de estados y motor de workflows.
-- Trámites configurables (sector telecomunicaciones como primer caso).
+Abstracción `OCRProvider`, clasificación de documentos, calidad de imagen, extracción de campos, trazabilidad de datos, confianza.
 
-## Fase 8 — Orquestador conversacional e IA
+## Fase 7 — IA multiagente
 
-- Capa de proveedores de IA desacoplada, salidas estructuradas.
-- Agente conversacional: identificación de trámite, consentimiento, recopilación de datos.
-- Intervención humana: AI_ACTIVE / HUMAN_ACTIVE / AI_PAUSED.
+Agente orquestador, agente documental, agente extractor, agente validador, agente de ubicación, agente supervisor. Toda salida estructurada y validada por esquema.
 
-## Fase 9 — OCR y validaciones
+## Fase 8 — Geolocalización
 
-- Capa abstracta de proveedores OCR.
-- Clasificación de documentos, análisis de calidad, extracción de campos.
-- Motor de validación: comparaciones, inconsistencias, score de confianza.
-- Bandejas de revisión humana.
+Recepción de ubicación por WhatsApp, normalización de direcciones, Google Maps (Geocoding / Address Validation / Places), comparación de ubicaciones, distancias, mapa.
 
-## Fase 10 — Geolocalización
+## Fase 9 — Validación y score
 
-- Extracción y normalización de domicilios.
-- Geocoding con Google Maps Platform.
-- Comparación de ubicaciones, mapa de expedientes.
+Motor de comparación, detección de inconsistencias, motor de score (`IDENTITY_SCORE`, `DOCUMENT_QUALITY_SCORE`, etc.), reglas configurables, revisión humana.
 
-## Fase 11 — Dashboard, notificaciones y endurecimiento
+## Fase 10 — Hardening
 
-- Dashboard con métricas y mapa general.
-- NOTIFICATIONS, SETTINGS, INTEGRATIONS.
-- Auditoría completa, revisión de seguridad, preparación de producción.
+Pruebas completas (unit, integration, e2e), seguridad, observabilidad, métricas, optimización, documentación, recuperación, backups, auditoría.
 
 ---
 
-## Pendientes de definición
+## Notas
 
-- El documento CLAUDE.md original está incompleto a partir de la sección 23 (ADMINISTRACIÓN). Las secciones restantes deben ser provistas por el propietario antes de asumir requisitos adicionales.
-- Estrategia exacta de cifrado de credenciales de Baileys (diseñar y documentar antes de producción).
-- Nombre definitivo del producto (provisional: Yacedi Verify).
+- El stack, dominios, modelo de datos, seguridad y demás decisiones arquitectónicas están fijados en `CLAUDE.md` y no deben cambiarse sin autorización explícita (§ 4).
+- Antes de crear migraciones (Fase 1 en adelante) se debe generar el ERD, explicar relaciones/cardinalidades/índices/restricciones/datos sensibles, definir la estrategia de credenciales de Baileys, y solicitar aprobación (§ 36).
+- Nombre definitivo del producto: pendiente de confirmación (provisional: **Yacedi Verify**).
